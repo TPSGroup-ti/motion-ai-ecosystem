@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP — Master Control Platform</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;}
+        body{background:#0f172a;color:#fff;min-height:100vh;}
+        .header{background:#1e293b;padding:1.5rem 2rem;border-bottom:1px solid #334155;}
+        .header h1{font-size:1.8rem;background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .container{max-width:1200px;margin:2rem auto;padding:0 1rem;}
+        .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+        .btn{padding:0.75rem 1.5rem;border-radius:8px;text-decoration:none;font-weight:600;border:none;cursor:pointer;}
+        .btn-primary{background:#3b82f6;color:#fff;}
+        .btn-success{background:#10b981;color:#fff;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;}
+        .card{background:#1e293b;border-radius:12px;padding:1.5rem;border:1px solid #334155;transition:transform 0.2s;}
+        .card:hover{transform:translateY(-4px);border-color:#3b82f6;}
+        .card h3{font-size:1.2rem;margin-bottom:0.5rem;}
+        .id-tag{font-family:monospace;background:#334155;padding:0.25rem 0.5rem;border-radius:4px;font-size:0.85rem;color:#94a3b8;}
+        .status-active{color:#10b981;}
+        .empty{text-align:center;padding:4rem;color:#64748b;}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>◆ MCP — Master Control Platform</h1>
+        <p style="color:#94a3b8;margin-top:0.5rem;">ศูนย์ควบคุมกลาง · สร้าง Instance ได้ไม่จำกัด · เชื่อมต่อภายนอกได้</p>
+    </div>
+    <div class="container">
+        <div class="top-bar">
+            <h2>📦 Instance ทั้งหมด ({{ total_count }})</h2>
+            <a href="/create" class="btn btn-primary">+ สร้าง Instance ใหม่</a>
+        </div>
+        
+        {% if instances %}
+        <div class="grid">
+            {% for inst in instances %}
+            <div class="card">
+                <h3>{{ inst.name }}</h3>
+                <span class="id-tag">{{ inst.id }}</span>
+                <p style="margin:0.75rem 0;color:#94a3b8;">สถานะ: <span class="status-active">● ทำงาน</span></p>
+                <p style="color:#64748b;font-size:0.85rem;">สร้าง: {{ inst.created_at[:19] }}</p>
+                <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+                    <a href="/instance/{{ inst.id }}" class="btn btn-success" style="padding:0.5rem 1rem;font-size:0.9rem;">จัดการ</a>
+                    <a href="/connect/{{ inst.id }}" class="btn" style="padding:0.5rem 1rem;font-size:0.9rem;background:#334155;color:#fff;">🔌 เชื่อมต่อ</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <h3>ยังไม่มี Instance</h3>
+            <p style="margin:1rem 0;">สร้าง Instance แรกของคุณเลย!</p>
+            <a href="/create" class="btn btn-primary">+ สร้าง Instance ใหม่</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

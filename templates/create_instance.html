@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้าง Instance ใหม่ · MCP</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;}
+        body{background:#0f172a;color:#fff;min-height:100vh;}
+        .header{background:#1e293b;padding:1.5rem 2rem;border-bottom:1px solid #334155;}
+        .header a{color:#94a3b8;text-decoration:none;}
+        .container{max-width:500px;margin:3rem auto;padding:0 1rem;}
+        .card{background:#1e293b;border-radius:12px;padding:2rem;border:1px solid #334155;}
+        h2{margin-bottom:1.5rem;}
+        label{display:block;margin-bottom:0.5rem;color:#cbd5f1;}
+        input, textarea{width:100%;padding:0.85rem;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fff;font-size:1rem;margin-bottom:1rem;}
+        button{background:#3b82f6;color:#fff;border:none;padding:0.85rem 1.5rem;border-radius:8px;font-size:1rem;width:100%;cursor:pointer;}
+        button:hover{background:#2563eb;}
+        .back{display:inline-block;margin-bottom:1.5rem;color:#94a3b8;text-decoration:none;}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/">← กลับแดชบอร์ด</a>
+    </div>
+    <div class="container">
+        <div class="card">
+            <h2>➕ สร้าง Instance ใหม่</h2>
+            <form id="createForm">
+                <label>ชื่อ Instance</label>
+                <input type="text" id="name" placeholder="เช่น: โปรเจกต์ลูกค้า A / ระบบ AI ทดสอบ" required>
+                
+                <label>การตั้งค่า (JSON — ไม่จำเป็น)</label>
+                <textarea id="config" rows="5" placeholder='{"type": "ai-agent", "description": "..."}'></textarea>
+                
+                <button type="submit">✨ สร้าง Instance</button>
+            </form>
+            <div id="result" style="margin-top:1.5rem;display:none;"></div>
+        </div>
+    </div>
+    <script>
+        const form = document.getElementById('createForm');
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const config = document.getElementById('config').value;
+            
+            const fd = new FormData();
+            fd.append('name', name);
+            if(config) fd.append('config', config);
+            
+            const res = await fetch('/api/instances/create', {method: 'POST', body: fd});
+            const data = await res.json();
+            
+            if(data.ok) {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result
+
+            if(data.ok) {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result').innerHTML = `
+                    <div style="background:#064e3b;padding:1rem;border-radius:8px;">
+                        <h3 style="color:#10b981;margin-bottom:0.5rem;">✅ สร้างสำเร็จ!</h3>
+                        <p><strong>ID:</strong> <code style="background:#0f172a;padding:0.25rem 0.5rem;border-radius:4px;">${data.instance.id}</code></p>
+                        <p><strong>ชื่อ:</strong> ${data.instance.name}</p>
+                        <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+                            <a href="/instance/${data.instance.id}" style="background:#3b82f6;color:#fff;padding:0.5rem 1rem;border-radius:6px;text-decoration:none;">เข้าใช้งาน</a>
+                            <a href="/" style="background:#334155;color:#fff;padding:0.5rem 1rem;border-radius:6px;text-decoration:none;">กลับหน้าหลัก</a>
+                        </div>
+                    </div>
+                `;
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>
+

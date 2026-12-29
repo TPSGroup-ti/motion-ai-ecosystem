@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ instance.name }} · MCP Instance</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;}
+        body{background:#0f172a;color:#fff;min-height:100vh;}
+        .header{background:#1e293b;padding:1.5rem 2rem;border-bottom:1px solid #334155;}
+        .header a{color:#94a3b8;text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;}
+        .container{max-width:900px;margin:2rem auto;padding:0 1rem;}
+        .card{background:#1e293b;border-radius:12px;padding:1.5rem;border:1px solid #334155;margin-bottom:1.5rem;}
+        .id-row{display:flex;align-items:center;gap:0.75rem;margin:0.5rem 0 1.25rem;}
+        .id-tag{font-family:monospace;background:#334155;padding:0.35rem 0.75rem;border-radius:6px;color:#94a3b8;}
+        .status{display:inline-flex;align-items:center;gap:0.35rem;color:#10b981;}
+        .section-title{font-size:1.1rem;margin:1.5rem 0 1rem;color:#e2e8f0;border-bottom:1px solid #334155;padding-bottom:0.5rem;}
+        textarea, input{width:100%;padding:0.85rem;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fff;font-size:0.95rem;margin-bottom:0.75rem;}
+        button{background:#3b82f6;color:#fff;border:none;padding:0.75rem 1.25rem;border-radius:8px;font-size:0.95rem;cursor:pointer;}
+        button:hover{background:#2563eb;}
+        button.success{background:#10b981;}
+        button.success:hover{background:#059669;}
+        .log-box{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:1rem;min-height:120px;max-height:250px;overflow-y:auto;font-family:monospace;font-size:0.85rem;color:#94a3b8;white-space:pre-wrap;margin-top:0.75rem;}
+        .api-url{background:#0f172a;border:1px solid #334155;border-radius:6px;padding:0.75rem;font-family:monospace;font-size:0.85rem;color:#60a5fa;word-break:break-all;margin-top:0.5rem;}
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+        @media(max-width:640px){.grid-2{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/">← กลับแดชบอร์ด</a>
+    </div>
+    <div class="container">
+        <div class="card">
+            <h2>📦 {{ instance.name }}</h2>
+            <div class="id-row">
+                <span class="id-tag">{{ instance.id }}</span>
+                <span class="status">● ทำงานปกติ</span>
+            </div>
+            
+            <p style="color:#94a3b8;font-size:0.9rem;">สร้างเมื่อ: {{ instance.created_at[:19] }}</p>
+
+            <div class="section-title">🔗 API Endpoint</div>
+            <div class="api-url">
+                GET  → /api/instance/{{ instance.id }}<br>
+                POST → /api/instance/{{ instance.id }}/send
+            </div>
+
+            <div class="section-title">📤 ส่งข้อมูลไปยัง Instance</div>
+            <textarea id="sendData" rows="4" placeholder='{"message": "สวัสดีจาก MCP", "command": "process"}'></textarea>
+            <button onclick="sendData()">📤 ส่งข้อมูล</button>
+            
+            <div class="section-title">📥 ผลลัพธ์ที่ได้รับกลับมา</div>
+            <div class="log-box" id="responseLog">// รอการส่งข้อมูล...</div>
+
+            <div class="section-title">📂 ข้อมูลภายใน Instance</div>
+            <div class="log-box" id="instanceData">{{ instance.data | tojson(indent:2) }}</div>
+        </div>
+
+        <div class="card">
+            <h3>🔌 การเชื่อมต่อภายนอก</h3>
+            {% if instance.connections %}
+                {% for conn in instance.connections %}
+                <div style="background:#0f172a;padding:0.75rem;border-radius:6px;margin:0.5rem 0;">
+                    <strong>เชื่อมต่อเมื่อ:</strong> {{ conn.connected_at[:19] }}<br>
+                    <strong>URL:</strong> <code style="color:#60a5fa;">{{ conn.url }}</code>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#64748b;margin-top:0.5rem;">ยังไม่มีการเชื่อมต่อ · <a href="/connect/{{ instance.id }}" style="color:#3b82f6;">ตั้งค่าการเชื่อมต่อ →</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const instanceId = "{{ instance.id }}";
+        
+        async function sendData() {
+            const input = document.getElementById('sendData').value;
+            const log = document.getElementById('responseLog');
+            
+            try {
+                const data = JSON.parse(input || '{}');
+                log.textContent = `⏳ กำลังส่งข้อมูล...\n${JSON.stringify(data, null, 2)}`;
+                
+                const res = await fetch(`/api/instance/${instanceId}/send`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({data: data})
+                });
+                
+                const result = await res.json();
+                log.textContent = `✅ ได้รับข้อมูลกลับมา:\n${JSON.stringify(result, null, 2)}`;
+                log.scrollTop = log.scrollHeight;
+            } catch(e) {
+                log.textContent = `❌ ผิดพลาด: ${e.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
